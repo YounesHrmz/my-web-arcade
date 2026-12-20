@@ -1,1204 +1,1443 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cyberpunk Hyper-Drive 3D</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js (r128) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- Tone.js for procedural SFX -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <script src="../../libs/three.min.js"></script>
+    <script src="../../libs/tone.min.js"></script>
     <!-- Google Fonts: Orbitron & Cairo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@600;800;900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background-color: #03050a;
-            font-family: 'Cairo', sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        .font-orbitron {
-            font-family: 'Orbitron', sans-serif;
-        }
-        #canvas-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-        /* Glassmorphism UI */
-        .glass-panel {
-            background: rgba(10, 15, 30, 0.65);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 243, 255, 0.25);
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.15), inset 0 0 15px rgba(0, 243, 255, 0.05);
-        }
-        .neon-text {
-            text-shadow: 0 0 10px rgba(0, 243, 255, 0.8), 0 0 25px rgba(0, 243, 255, 0.5);
-        }
-        .neon-pink {
-            text-shadow: 0 0 10px rgba(255, 0, 128, 0.8), 0 0 25px rgba(255, 0, 128, 0.5);
-        }
-        .btn-glow {
-            background: linear-gradient(135deg, #00f3ff 0%, #0066ff 100%);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .btn-glow:hover {
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 0 35px rgba(0, 243, 255, 0.85);
-        }
-        .btn-glow:active {
-            transform: translateY(1px) scale(0.98);
-        }
-        /* Scanline subtle overlay for cinematic realism */
-        .scanlines {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 50%, rgba(0,0,0,0.08));
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 2;
-        }
-        /* Speed vignette effect */
-        #vignette {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 3;
-            background: radial-gradient(circle, transparent 55%, rgba(0, 5, 20, 0.75) 100%);
-            transition: background 0.3s ease;
-        }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #03050a;
+        font-family: "Cairo", sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .font-orbitron {
+        font-family: "Orbitron", sans-serif;
+      }
+      #canvas-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      /* Glassmorphism UI */
+      .glass-panel {
+        background: rgba(10, 15, 30, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 243, 255, 0.25);
+        box-shadow:
+          0 0 25px rgba(0, 243, 255, 0.15),
+          inset 0 0 15px rgba(0, 243, 255, 0.05);
+      }
+      .neon-text {
+        text-shadow:
+          0 0 10px rgba(0, 243, 255, 0.8),
+          0 0 25px rgba(0, 243, 255, 0.5);
+      }
+      .neon-pink {
+        text-shadow:
+          0 0 10px rgba(255, 0, 128, 0.8),
+          0 0 25px rgba(255, 0, 128, 0.5);
+      }
+      .btn-glow {
+        background: linear-gradient(135deg, #00f3ff 0%, #0066ff 100%);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-glow:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 0 35px rgba(0, 243, 255, 0.85);
+      }
+      .btn-glow:active {
+        transform: translateY(1px) scale(0.98);
+      }
+      /* Scanline subtle overlay for cinematic realism */
+      .scanlines {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0) 50%,
+          rgba(0, 0, 0, 0.08) 50%,
+          rgba(0, 0, 0, 0.08)
+        );
+        background-size: 100% 4px;
+        pointer-events: none;
+        z-index: 2;
+      }
+      /* Speed vignette effect */
+      #vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        background: radial-gradient(
+          circle,
+          transparent 55%,
+          rgba(0, 5, 20, 0.75) 100%
+        );
+        transition: background 0.3s ease;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <!-- 3D WebGL Canvas Container -->
     <div id="canvas-container"></div>
     <div class="scanlines"></div>
     <div id="vignette"></div>
 
     <!-- HUD (Heads-Up Display) -->
-    <div id="hud" class="fixed inset-x-0 top-0 p-4 md:p-6 flex justify-between items-start pointer-events-none z-10 hidden">
-        <!-- Score & Multiplier -->
-        <div class="glass-panel rounded-2xl px-5 py-3 flex flex-col gap-1">
-            <div class="text-xs text-cyan-300 tracking-wider uppercase font-bold">النقاط (SCORE)</div>
-            <div id="score-val" class="font-orbitron text-2xl md:text-4xl font-black text-white neon-text">0</div>
-            <div class="text-xs text-pink-400 font-bold" id="high-score-hud">الأعلى: 0</div>
+    <div
+      id="hud"
+      class="fixed inset-x-0 top-0 p-4 md:p-6 flex justify-between items-start pointer-events-none z-10 hidden"
+    >
+      <!-- Score & Multiplier -->
+      <div class="glass-panel rounded-2xl px-5 py-3 flex flex-col gap-1">
+        <div class="text-xs text-cyan-300 tracking-wider uppercase font-bold">
+          النقاط (SCORE)
         </div>
+        <div
+          id="score-val"
+          class="font-orbitron text-2xl md:text-4xl font-black text-white neon-text"
+        >
+          0
+        </div>
+        <div class="text-xs text-pink-400 font-bold" id="high-score-hud">
+          الأعلى: 0
+        </div>
+      </div>
 
-        <!-- Speed & Shield -->
-        <div class="flex flex-col items-end gap-3">
-            <div class="glass-panel rounded-2xl px-5 py-3 flex items-center gap-4">
-                <div class="text-right">
-                    <div class="text-xs text-cyan-300 tracking-wider uppercase font-bold">السرعة (KM/H)</div>
-                    <div id="speed-val" class="font-orbitron text-2xl md:text-3xl font-black text-cyan-400">320</div>
-                </div>
-                <div class="w-px h-10 bg-cyan-500/30"></div>
-                <div class="text-right">
-                    <div class="text-xs text-pink-300 tracking-wider uppercase font-bold">الدرع (SHIELD)</div>
-                    <div class="flex gap-1.5 mt-1" id="shield-bar">
-                        <div class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"></div>
-                        <div class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"></div>
-                        <div class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"></div>
-                    </div>
-                </div>
+      <!-- Speed & Shield -->
+      <div class="flex flex-col items-end gap-3">
+        <div class="glass-panel rounded-2xl px-5 py-3 flex items-center gap-4">
+          <div class="text-right">
+            <div
+              class="text-xs text-cyan-300 tracking-wider uppercase font-bold"
+            >
+              السرعة (KM/H)
             </div>
-            <!-- Nitro Bar -->
-            <div class="glass-panel rounded-full px-3 py-1.5 flex items-center gap-2 w-48 md:w-56">
-                <span class="text-[10px] font-orbitron font-bold text-amber-400">NITRO</span>
-                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="nitro-fill" class="h-full bg-gradient-to-r from-amber-500 to-cyan-300 w-full transition-all duration-100"></div>
-                </div>
+            <div
+              id="speed-val"
+              class="font-orbitron text-2xl md:text-3xl font-black text-cyan-400"
+            >
+              320
             </div>
+          </div>
+          <div class="w-px h-10 bg-cyan-500/30"></div>
+          <div class="text-right">
+            <div
+              class="text-xs text-pink-300 tracking-wider uppercase font-bold"
+            >
+              الدرع (SHIELD)
+            </div>
+            <div class="flex gap-1.5 mt-1" id="shield-bar">
+              <div
+                class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"
+              ></div>
+              <div
+                class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"
+              ></div>
+              <div
+                class="w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"
+              ></div>
+            </div>
+          </div>
         </div>
+        <!-- Nitro Bar -->
+        <div
+          class="glass-panel rounded-full px-3 py-1.5 flex items-center gap-2 w-48 md:w-56"
+        >
+          <span class="text-[10px] font-orbitron font-bold text-amber-400"
+            >NITRO</span
+          >
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div
+              id="nitro-fill"
+              class="h-full bg-gradient-to-r from-amber-500 to-cyan-300 w-full transition-all duration-100"
+            ></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Controls Hint & Touch Buttons -->
-    <div id="controls-bar" class="fixed inset-x-0 bottom-4 px-4 flex justify-between items-center z-10 pointer-events-none hidden">
-        <button id="btn-left" class="pointer-events-auto glass-panel w-16 h-16 md:hidden rounded-full flex items-center justify-center text-cyan-300 active:scale-90 transition">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-        </button>
+    <div
+      id="controls-bar"
+      class="fixed inset-x-0 bottom-4 px-4 flex justify-between items-center z-10 pointer-events-none hidden"
+    >
+      <button
+        id="btn-left"
+        class="pointer-events-auto glass-panel w-16 h-16 md:hidden rounded-full flex items-center justify-center text-cyan-300 active:scale-90 transition"
+      >
+        <svg
+          class="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+      </button>
 
-        <div class="hidden md:flex glass-panel rounded-full px-5 py-2 text-xs text-cyan-200/80 gap-4 items-center mx-auto">
-            <span><kbd class="px-2 py-0.5 bg-slate-800 rounded border border-cyan-500/40 font-orbitron">A / D</kbd> أو <kbd class="px-2 py-0.5 bg-slate-800 rounded border border-cyan-500/40 font-orbitron">← / →</kbd> للحركة</span>
-            <span class="text-cyan-500/40">|</span>
-            <span><kbd class="px-2 py-0.5 bg-slate-800 rounded border border-amber-500/40 font-orbitron text-amber-300">SPACE</kbd> تفعيل النيترو (Boost)</span>
-            <span class="text-cyan-500/40">|</span>
-            <span>حرّك الماوس لتدوير زاوية الكاميرا</span>
-        </div>
+      <div
+        class="hidden md:flex glass-panel rounded-full px-5 py-2 text-xs text-cyan-200/80 gap-4 items-center mx-auto"
+      >
+        <span
+          ><kbd
+            class="px-2 py-0.5 bg-slate-800 rounded border border-cyan-500/40 font-orbitron"
+            >A / D</kbd
+          >
+          أو
+          <kbd
+            class="px-2 py-0.5 bg-slate-800 rounded border border-cyan-500/40 font-orbitron"
+            >← / →</kbd
+          >
+          للحركة</span
+        >
+        <span class="text-cyan-500/40">|</span>
+        <span
+          ><kbd
+            class="px-2 py-0.5 bg-slate-800 rounded border border-amber-500/40 font-orbitron text-amber-300"
+            >SPACE</kbd
+          >
+          تفعيل النيترو (Boost)</span
+        >
+        <span class="text-cyan-500/40">|</span>
+        <span>حرّك الماوس لتدوير زاوية الكاميرا</span>
+      </div>
 
-        <button id="btn-right" class="pointer-events-auto glass-panel w-16 h-16 md:hidden rounded-full flex items-center justify-center text-cyan-300 active:scale-90 transition">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-        </button>
+      <button
+        id="btn-right"
+        class="pointer-events-auto glass-panel w-16 h-16 md:hidden rounded-full flex items-center justify-center text-cyan-300 active:scale-90 transition"
+      >
+        <svg
+          class="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M9 5l7 7-7 7"
+          />
+        </svg>
+      </button>
     </div>
 
     <!-- Main Start Screen -->
-    <div id="start-screen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px]">
-        <div class="glass-panel rounded-3xl p-8 md:p-10 max-w-lg w-full text-center flex flex-col items-center gap-6">
-            <div class="inline-block px-4 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-orbitron tracking-widest">
-                ULTRA REALISTIC WEBGL 3D
-            </div>
-            <h1 class="font-orbitron text-4xl md:text-5xl font-black tracking-tight text-white neon-text leading-tight">
-                HYPER<span class="text-pink-500 neon-pink">DRIVE</span>
-            </h1>
-            <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-                قد مركبتك الفضائية عبر مدينة السايبربانك المستقبلية، تفادى الحواجز الليزرية، اجمع بلورات الطاقة، وفعّل النيترو لتصل إلى أقصى سرعة!
-            </p>
-            <div class="w-full flex flex-col gap-3 mt-2">
-                <button id="start-btn" class="btn-glow w-full py-4 rounded-2xl text-slate-950 font-extrabold text-xl tracking-wide cursor-pointer">
-                    ابدأ السباق الآن 🚀
-                </button>
-            </div>
-            <div class="text-xs text-slate-400">
-                أفضل نتيجة مسجلة: <span id="menu-high-score" class="font-orbitron text-cyan-300 font-bold">0</span>
-            </div>
+    <div
+      id="start-screen"
+      class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px]"
+    >
+      <div
+        class="glass-panel rounded-3xl p-8 md:p-10 max-w-lg w-full text-center flex flex-col items-center gap-6"
+      >
+        <div
+          class="inline-block px-4 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-orbitron tracking-widest"
+        >
+          ULTRA REALISTIC WEBGL 3D
         </div>
+        <h1
+          class="font-orbitron text-4xl md:text-5xl font-black tracking-tight text-white neon-text leading-tight"
+        >
+          HYPER<span class="text-pink-500 neon-pink">DRIVE</span>
+        </h1>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          قد مركبتك الفضائية عبر مدينة السايبربانك المستقبلية، تفادى الحواجز
+          الليزرية، اجمع بلورات الطاقة، وفعّل النيترو لتصل إلى أقصى سرعة!
+        </p>
+        <div class="w-full flex flex-col gap-3 mt-2">
+          <button
+            id="start-btn"
+            class="btn-glow w-full py-4 rounded-2xl text-slate-950 font-extrabold text-xl tracking-wide cursor-pointer"
+          >
+            ابدأ السباق الآن 🚀
+          </button>
+        </div>
+        <div class="text-xs text-slate-400">
+          أفضل نتيجة مسجلة:
+          <span
+            id="menu-high-score"
+            class="font-orbitron text-cyan-300 font-bold"
+            >0</span
+          >
+        </div>
+      </div>
     </div>
 
     <!-- Game Over Screen -->
-    <div id="gameover-screen" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm hidden">
-        <div class="glass-panel rounded-3xl p-8 md:p-10 max-w-md w-full text-center flex flex-col items-center gap-5 border-pink-500/40">
-            <h2 class="font-orbitron text-3xl md:text-4xl font-black text-pink-500 neon-pink">تحطمت المركبة!</h2>
-            <div class="w-full grid grid-cols-2 gap-3 my-2">
-                <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-700/60">
-                    <div class="text-xs text-slate-400">النتيجة النهائية</div>
-                    <div id="final-score" class="font-orbitron text-2xl font-bold text-white mt-1">0</div>
-                </div>
-                <div class="bg-slate-900/70 rounded-2xl p-4 border border-cyan-500/30">
-                    <div class="text-xs text-cyan-300">أفضل نتيجة</div>
-                    <div id="final-high-score" class="font-orbitron text-2xl font-bold text-cyan-400 mt-1">0</div>
-                </div>
+    <div
+      id="gameover-screen"
+      class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm hidden"
+    >
+      <div
+        class="glass-panel rounded-3xl p-8 md:p-10 max-w-md w-full text-center flex flex-col items-center gap-5 border-pink-500/40"
+      >
+        <h2
+          class="font-orbitron text-3xl md:text-4xl font-black text-pink-500 neon-pink"
+        >
+          تحطمت المركبة!
+        </h2>
+        <div class="w-full grid grid-cols-2 gap-3 my-2">
+          <div
+            class="bg-slate-900/70 rounded-2xl p-4 border border-slate-700/60"
+          >
+            <div class="text-xs text-slate-400">النتيجة النهائية</div>
+            <div
+              id="final-score"
+              class="font-orbitron text-2xl font-bold text-white mt-1"
+            >
+              0
             </div>
-            <button id="restart-btn" class="btn-glow w-full py-4 rounded-2xl text-slate-950 font-extrabold text-lg cursor-pointer">
-                إعادة المحاولة ↻
-            </button>
+          </div>
+          <div
+            class="bg-slate-900/70 rounded-2xl p-4 border border-cyan-500/30"
+          >
+            <div class="text-xs text-cyan-300">أفضل نتيجة</div>
+            <div
+              id="final-high-score"
+              class="font-orbitron text-2xl font-bold text-cyan-400 mt-1"
+            >
+              0
+            </div>
+          </div>
         </div>
+        <button
+          id="restart-btn"
+          class="btn-glow w-full py-4 rounded-2xl text-slate-950 font-extrabold text-lg cursor-pointer"
+        >
+          إعادة المحاولة ↻
+        </button>
+      </div>
     </div>
 
     <script>
-        /**
-         * =========================================================================
-         * CYBERPUNK HYPER-DRIVE 3D
-         * Engine: Three.js (r128) | Audio: Tone.js | Procedural PBR Textures
-         * =========================================================================
-         */
+      /**
+       * =========================================================================
+       * CYBERPUNK HYPER-DRIVE 3D
+       * Engine: Three.js (r128) | Audio: Tone.js | Procedural PBR Textures
+       * =========================================================================
+       */
 
-        // --- Game State ---
-        const STATE = {
-            MENU: 'MENU',
-            PLAYING: 'PLAYING',
-            GAMEOVER: 'GAMEOVER'
-        };
-        let currentState = STATE.MENU;
-        let score = 0;
-        let highScore = parseInt(localStorage.getItem('hyperdrive_high_score') || '0', 10);
-        let speed = 1.6;
-        let baseSpeed = 1.6;
-        let maxSpeed = 4.5;
-        let shields = 3;
-        let nitro = 100;
-        let isBoosting = false;
-        let invulnerableTimer = 0;
-        let screenShake = 0;
+      // --- Game State ---
+      const STATE = {
+        MENU: "MENU",
+        PLAYING: "PLAYING",
+        GAMEOVER: "GAMEOVER",
+      };
+      let currentState = STATE.MENU;
+      let score = 0;
+      let highScore = parseInt(
+        localStorage.getItem("hyperdrive_high_score") || "0",
+        10,
+      );
+      let speed = 1.6;
+      let baseSpeed = 1.6;
+      let maxSpeed = 4.5;
+      let shields = 3;
+      let nitro = 100;
+      let isBoosting = false;
+      let invulnerableTimer = 0;
+      let screenShake = 0;
 
-        // --- Controls ---
-        const keys = { left: false, right: false, boost: false };
-        let mouseX = 0;
-        let mouseY = 0;
-        let playerLaneX = 0;
-        const TRACK_HALF_WIDTH = 9.5;
+      // --- Controls ---
+      const keys = { left: false, right: false, boost: false };
+      let mouseX = 0;
+      let mouseY = 0;
+      let playerLaneX = 0;
+      const TRACK_HALF_WIDTH = 9.5;
 
-        // --- Three.js Core Variables ---
-        let scene, camera, renderer;
-        let playerShip, engineGlowLeft, engineGlowRight, shipShieldMesh;
-        let gridFloor, roadMesh;
-        let obstacles = [];
-        let energyOrbs = [];
-        let buildings = [];
-        let particles = [];
-        let arches = [];
-        let rainSystem;
-        let starField;
-        let clock;
+      // --- Three.js Core Variables ---
+      let scene, camera, renderer;
+      let playerShip, engineGlowLeft, engineGlowRight, shipShieldMesh;
+      let gridFloor, roadMesh;
+      let obstacles = [];
+      let energyOrbs = [];
+      let buildings = [];
+      let particles = [];
+      let arches = [];
+      let rainSystem;
+      let starField;
+      let clock;
 
-        // --- Audio Synth (Tone.js) ---
-        let audioInitialized = false;
-        let engineOsc, engineGain, sfxSynth;
+      // --- Audio Synth (Tone.js) ---
+      let audioInitialized = false;
+      let engineOsc, engineGain, sfxSynth;
 
-        function initAudio() {
-            if (audioInitialized) return;
-            try {
-                Tone.start();
-                engineOsc = new Tone.Oscillator(55, "sawtooth").start();
-                const filter = new Tone.Filter(220, "lowpass").toDestination();
-                engineGain = new Tone.Gain(0.06).connect(filter);
-                engineOsc.connect(engineGain);
+      function initAudio() {
+        if (audioInitialized) return;
+        try {
+          Tone.start();
+          engineOsc = new Tone.Oscillator(55, "sawtooth").start();
+          const filter = new Tone.Filter(220, "lowpass").toDestination();
+          engineGain = new Tone.Gain(0.06).connect(filter);
+          engineOsc.connect(engineGain);
 
-                sfxSynth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: "triangle" },
-                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
-                }).toDestination();
-                sfxSynth.volume.value = -10;
-                audioInitialized = true;
-            } catch (e) {
-                console.warn("Audio could not start:", e);
+          sfxSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: {
+              attack: 0.01,
+              decay: 0.15,
+              sustain: 0.05,
+              release: 0.2,
+            },
+          }).toDestination();
+          sfxSynth.volume.value = -10;
+          audioInitialized = true;
+        } catch (e) {
+          console.warn("Audio could not start:", e);
+        }
+      }
+
+      function playSFX(type) {
+        if (!audioInitialized || !sfxSynth) return;
+        try {
+          if (type === "orb") {
+            sfxSynth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+          } else if (type === "hit") {
+            sfxSynth.triggerAttackRelease(["C2", "F#2"], "8n");
+          } else if (type === "crash") {
+            sfxSynth.triggerAttackRelease(["C1", "D#1", "G1"], "2n");
+          }
+        } catch (e) {}
+      }
+
+      // --- Procedural PBR Canvas Texture Generators ---
+      // Generates crisp, high-resolution metallic road texture without external images
+      function createRoadTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+
+        // Dark wet asphalt base
+        ctx.fillStyle = "#070a12";
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Realistic asphalt grain & wet patches
+        for (let i = 0; i < 18000; i++) {
+          const x = Math.random() * 1024;
+          const y = Math.random() * 1024;
+          const v = Math.floor(Math.random() * 32);
+          ctx.fillStyle = `rgb(${v}, ${v + 4}, ${v + 14})`;
+          ctx.fillRect(x, y, 2, 2);
+        }
+
+        // Wet reflective puddle streaks along the road
+        for (let i = 0; i < 14; i++) {
+          const px = 80 + Math.random() * 860;
+          const py = Math.random() * 1024;
+          const pw = 40 + Math.random() * 90;
+          const ph = 180 + Math.random() * 260;
+          const puddleGrad = ctx.createRadialGradient(
+            px,
+            py,
+            10,
+            px,
+            py,
+            ph * 0.5,
+          );
+          puddleGrad.addColorStop(0, "rgba(0, 243, 255, 0.08)");
+          puddleGrad.addColorStop(0.6, "rgba(15, 23, 42, 0.25)");
+          puddleGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = puddleGrad;
+          ctx.fillRect(px - pw, py - ph / 2, pw * 2, ph);
+        }
+
+        // Outer metallic shoulder curbs
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(0, 0, 56, 1024);
+        ctx.fillRect(968, 0, 56, 1024);
+
+        // Neon edge rails (Cyan outer + Magenta inner accent)
+        ctx.fillStyle = "#00f3ff";
+        ctx.fillRect(42, 0, 14, 1024);
+        ctx.fillRect(968, 0, 14, 1024);
+
+        ctx.fillStyle = "rgba(255, 0, 128, 0.65)";
+        ctx.fillRect(64, 0, 4, 1024);
+        ctx.fillRect(956, 0, 4, 1024);
+
+        // Subtle glowing edge halo
+        const leftGrad = ctx.createLinearGradient(56, 0, 170, 0);
+        leftGrad.addColorStop(0, "rgba(0, 243, 255, 0.4)");
+        leftGrad.addColorStop(1, "rgba(0, 243, 255, 0)");
+        ctx.fillStyle = leftGrad;
+        ctx.fillRect(56, 0, 114, 1024);
+
+        const rightGrad = ctx.createLinearGradient(968, 0, 854, 0);
+        rightGrad.addColorStop(0, "rgba(0, 243, 255, 0.4)");
+        rightGrad.addColorStop(1, "rgba(0, 243, 255, 0)");
+        ctx.fillStyle = rightGrad;
+        ctx.fillRect(854, 0, 114, 1024);
+
+        // 4-Lane crisp cyber road markings
+        ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.fillRect(508, 0, 8, 1024); // Center solid divider
+
+        ctx.fillStyle = "rgba(255, 0, 128, 0.8)";
+        for (let y = 0; y < 1024; y += 128) {
+          ctx.fillRect(280, y, 7, 72);
+          ctx.fillRect(737, y, 7, 72);
+        }
+
+        // Cross grid seams for high-speed depth perception
+        ctx.strokeStyle = "rgba(0, 243, 255, 0.14)";
+        ctx.lineWidth = 2;
+        for (let y = 0; y < 1024; y += 128) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(1024, y);
+          ctx.stroke();
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(1, 14);
+        texture.anisotropy = 8;
+        return texture;
+      }
+
+      // Generates skyscraper window lights texture
+      function createBuildingTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#060913";
+        ctx.fillRect(0, 0, 256, 512);
+
+        const rows = 32;
+        const cols = 8;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (Math.random() > 0.45) {
+              const colors = [
+                "#00f3ff",
+                "#ff0080",
+                "#7000ff",
+                "#ffe600",
+                "#1e293b",
+              ];
+              const color = colors[Math.floor(Math.random() * colors.length)];
+              ctx.fillStyle = color;
+              ctx.globalAlpha = 0.25 + Math.random() * 0.65;
+              ctx.fillRect(c * 30 + 8, r * 15 + 4, 18, 8);
             }
+          }
         }
+        ctx.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
 
-        function playSFX(type) {
-            if (!audioInitialized || !sfxSynth) return;
-            try {
-                if (type === 'orb') {
-                    sfxSynth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
-                } else if (type === 'hit') {
-                    sfxSynth.triggerAttackRelease(["C2", "F#2"], "8n");
-                } else if (type === 'crash') {
-                    sfxSynth.triggerAttackRelease(["C1", "D#1", "G1"], "2n");
-                }
-            } catch (e) {}
+      // --- Scene Initialization ---
+      function initScene() {
+        clock = new THREE.Clock();
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x03050a);
+        scene.fog = new THREE.FogExp2(0x040712, 0.0085);
+
+        camera = new THREE.PerspectiveCamera(
+          68,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          600,
+        );
+        camera.position.set(0, 5.2, 11.5);
+        camera.lookAt(0, 1.5, -20);
+
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+
+        document
+          .getElementById("canvas-container")
+          .appendChild(renderer.domElement);
+
+        // --- Realistic Three-Point & Cyberpunk Lighting ---
+        const ambientLight = new THREE.AmbientLight(0x1a264d, 1.4);
+        scene.add(ambientLight);
+
+        const hemiLight = new THREE.HemisphereLight(0x00f3ff, 0xff0080, 0.9);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+        dirLight.position.set(15, 35, 20);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        // Build World Elements
+        buildRoadAndEnvironment();
+        buildPlayerShip();
+        buildStarfield();
+        buildInitialBuildings();
+        buildNeonArches();
+        buildRainSystem();
+
+        // Event Listeners
+        window.addEventListener("resize", onWindowResize);
+        setupInputs();
+
+        // Update UI high score
+        document.getElementById("menu-high-score").textContent = highScore;
+        document.getElementById("high-score-hud").textContent =
+          `الأعلى: ${highScore}`;
+      }
+
+      function buildRoadAndEnvironment() {
+        const roadTex = createRoadTexture();
+        const roadGeo = new THREE.PlaneGeometry(TRACK_HALF_WIDTH * 2 + 2, 420);
+        const roadMat = new THREE.MeshStandardMaterial({
+          map: roadTex,
+          roughness: 0.18,
+          metalness: 0.82,
+          emissive: new THREE.Color(0x001a2e),
+          emissiveIntensity: 0.55,
+        });
+        roadMesh = new THREE.Mesh(roadGeo, roadMat);
+        roadMesh.rotation.x = -Math.PI / 2;
+        roadMesh.position.z = -180;
+        roadMesh.receiveShadow = true;
+        scene.add(roadMesh);
+
+        // 3D Metallic Guardrails / Curbs on both sides of the highway
+        const curbGeo = new THREE.BoxGeometry(1.1, 0.9, 420);
+        const curbMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          metalness: 0.9,
+          roughness: 0.25,
+        });
+        const railLightGeo = new THREE.BoxGeometry(0.18, 0.22, 420);
+        const railLightMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+
+        [-1, 1].forEach((side) => {
+          const curb = new THREE.Mesh(curbGeo, curbMat);
+          curb.position.set(side * (TRACK_HALF_WIDTH + 1.1), 0.45, -180);
+          curb.receiveShadow = true;
+          scene.add(curb);
+
+          const railLight = new THREE.Mesh(railLightGeo, railLightMat);
+          railLight.position.set(side * (TRACK_HALF_WIDTH + 0.52), 0.72, -180);
+          scene.add(railLight);
+        });
+
+        // Massive Neon Horizon Sun (Outrun/Cyberpunk vibe)
+        const sunGeo = new THREE.CircleGeometry(65, 64);
+        const sunMat = new THREE.MeshBasicMaterial({
+          color: 0xff0077,
+          fog: false,
+        });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        sun.position.set(0, 38, -320);
+        scene.add(sun);
+
+        // Outer Horizon Halo
+        const haloGeo = new THREE.RingGeometry(65, 85, 64);
+        const haloMat = new THREE.MeshBasicMaterial({
+          color: 0x00f3ff,
+          transparent: true,
+          opacity: 0.25,
+          fog: false,
+        });
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        halo.position.set(0, 38, -321);
+        scene.add(halo);
+      }
+
+      function buildPlayerShip() {
+        playerShip = new THREE.Group();
+
+        // Metallic Sleek Fuselage
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          metalness: 0.88,
+          roughness: 0.18,
+        });
+        const accentMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          metalness: 0.9,
+          roughness: 0.15,
+        });
+        const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+        const neonPinkMat = new THREE.MeshBasicMaterial({ color: 0xff0080 });
+
+        // Main Nose Cone
+        const noseGeo = new THREE.ConeGeometry(0.9, 4.4, 4);
+        noseGeo.rotateX(-Math.PI / 2);
+        noseGeo.rotateZ(Math.PI / 4);
+        const nose = new THREE.Mesh(noseGeo, bodyMat);
+        nose.castShadow = true;
+        playerShip.add(nose);
+
+        // Cockpit Canopy (Tinted reflective glass)
+        const canopyGeo = new THREE.BoxGeometry(0.75, 0.45, 1.8);
+        const canopyMat = new THREE.MeshStandardMaterial({
+          color: 0x00f3ff,
+          metalness: 1,
+          roughness: 0.05,
+          emissive: 0x004466,
+          emissiveIntensity: 0.8,
+        });
+        const canopy = new THREE.Mesh(canopyGeo, canopyMat);
+        canopy.position.set(0, 0.42, 0.2);
+        playerShip.add(canopy);
+
+        // Delta Wings
+        const wingGeo = new THREE.BoxGeometry(3.8, 0.12, 1.7);
+        const wings = new THREE.Mesh(wingGeo, accentMat);
+        wings.position.set(0, -0.05, 0.9);
+        wings.castShadow = true;
+        playerShip.add(wings);
+
+        // Wing Tip Fins
+        const finGeo = new THREE.BoxGeometry(0.12, 0.65, 1.4);
+        const leftFin = new THREE.Mesh(finGeo, neonCyanMat);
+        leftFin.position.set(-1.9, 0.2, 1.0);
+        playerShip.add(leftFin);
+
+        const rightFin = new THREE.Mesh(finGeo, neonCyanMat);
+        rightFin.position.set(1.9, 0.2, 1.0);
+        playerShip.add(rightFin);
+
+        // Twin Thruster Glows
+        const glowGeo = new THREE.ConeGeometry(0.28, 1.4, 16);
+        glowGeo.rotateX(Math.PI / 2);
+        engineGlowLeft = new THREE.Mesh(glowGeo, neonCyanMat);
+        engineGlowLeft.position.set(-0.65, 0, 2.3);
+        playerShip.add(engineGlowLeft);
+
+        engineGlowRight = new THREE.Mesh(glowGeo, neonPinkMat);
+        engineGlowRight.position.set(0.65, 0, 2.3);
+        playerShip.add(engineGlowRight);
+
+        // Dynamic point light underneath ship for road reflection
+        const shipLight = new THREE.PointLight(0x00f3ff, 3.5, 14);
+        shipLight.position.set(0, -0.5, 1.5);
+        playerShip.add(shipLight);
+
+        // Shield Bubble (visible when damaged/invulnerable)
+        const shieldGeo = new THREE.SphereGeometry(2.4, 24, 24);
+        const shieldMat = new THREE.MeshBasicMaterial({
+          color: 0x00f3ff,
+          transparent: true,
+          opacity: 0,
+          wireframe: true,
+        });
+        shipShieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+        playerShip.add(shipShieldMesh);
+
+        playerShip.position.set(0, 1.15, 3);
+        scene.add(playerShip);
+      }
+
+      function buildStarfield() {
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 1200;
+        const positions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 420;
+          positions[i * 3 + 1] = Math.random() * 160 + 10;
+          positions[i * 3 + 2] = -Math.random() * 380;
         }
-
-        // --- Procedural PBR Canvas Texture Generators ---
-        // Generates crisp, high-resolution metallic road texture without external images
-        function createRoadTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 1024;
-            canvas.height = 1024;
-            const ctx = canvas.getContext('2d');
-
-            // Dark wet asphalt base
-            ctx.fillStyle = '#070a12';
-            ctx.fillRect(0, 0, 1024, 1024);
-
-            // Realistic asphalt grain & wet patches
-            for (let i = 0; i < 18000; i++) {
-                const x = Math.random() * 1024;
-                const y = Math.random() * 1024;
-                const v = Math.floor(Math.random() * 32);
-                ctx.fillStyle = `rgb(${v}, ${v + 4}, ${v + 14})`;
-                ctx.fillRect(x, y, 2, 2);
-            }
-
-            // Wet reflective puddle streaks along the road
-            for (let i = 0; i < 14; i++) {
-                const px = 80 + Math.random() * 860;
-                const py = Math.random() * 1024;
-                const pw = 40 + Math.random() * 90;
-                const ph = 180 + Math.random() * 260;
-                const puddleGrad = ctx.createRadialGradient(px, py, 10, px, py, ph * 0.5);
-                puddleGrad.addColorStop(0, 'rgba(0, 243, 255, 0.08)');
-                puddleGrad.addColorStop(0.6, 'rgba(15, 23, 42, 0.25)');
-                puddleGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = puddleGrad;
-                ctx.fillRect(px - pw, py - ph / 2, pw * 2, ph);
-            }
-
-            // Outer metallic shoulder curbs
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(0, 0, 56, 1024);
-            ctx.fillRect(968, 0, 56, 1024);
-
-            // Neon edge rails (Cyan outer + Magenta inner accent)
-            ctx.fillStyle = '#00f3ff';
-            ctx.fillRect(42, 0, 14, 1024);
-            ctx.fillRect(968, 0, 14, 1024);
-
-            ctx.fillStyle = 'rgba(255, 0, 128, 0.65)';
-            ctx.fillRect(64, 0, 4, 1024);
-            ctx.fillRect(956, 0, 4, 1024);
-
-            // Subtle glowing edge halo
-            const leftGrad = ctx.createLinearGradient(56, 0, 170, 0);
-            leftGrad.addColorStop(0, 'rgba(0, 243, 255, 0.4)');
-            leftGrad.addColorStop(1, 'rgba(0, 243, 255, 0)');
-            ctx.fillStyle = leftGrad;
-            ctx.fillRect(56, 0, 114, 1024);
-
-            const rightGrad = ctx.createLinearGradient(968, 0, 854, 0);
-            rightGrad.addColorStop(0, 'rgba(0, 243, 255, 0.4)');
-            rightGrad.addColorStop(1, 'rgba(0, 243, 255, 0)');
-            ctx.fillStyle = rightGrad;
-            ctx.fillRect(854, 0, 114, 1024);
-
-            // 4-Lane crisp cyber road markings
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-            ctx.fillRect(508, 0, 8, 1024); // Center solid divider
-
-            ctx.fillStyle = 'rgba(255, 0, 128, 0.8)';
-            for (let y = 0; y < 1024; y += 128) {
-                ctx.fillRect(280, y, 7, 72);
-                ctx.fillRect(737, y, 7, 72);
-            }
-
-            // Cross grid seams for high-speed depth perception
-            ctx.strokeStyle = 'rgba(0, 243, 255, 0.14)';
-            ctx.lineWidth = 2;
-            for (let y = 0; y < 1024; y += 128) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(1024, y);
-                ctx.stroke();
-            }
-
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(1, 14);
-            texture.anisotropy = 8;
-            return texture;
-        }
-
-        // Generates skyscraper window lights texture
-        function createBuildingTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#060913';
-            ctx.fillRect(0, 0, 256, 512);
-
-            const rows = 32;
-            const cols = 8;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    if (Math.random() > 0.45) {
-                        const colors = ['#00f3ff', '#ff0080', '#7000ff', '#ffe600', '#1e293b'];
-                        const color = colors[Math.floor(Math.random() * colors.length)];
-                        ctx.fillStyle = color;
-                        ctx.globalAlpha = 0.25 + Math.random() * 0.65;
-                        ctx.fillRect(c * 30 + 8, r * 15 + 4, 18, 8);
-                    }
-                }
-            }
-            ctx.globalAlpha = 1;
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            return tex;
-        }
-
-        // --- Scene Initialization ---
-        function initScene() {
-            clock = new THREE.Clock();
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x03050a);
-            scene.fog = new THREE.FogExp2(0x040712, 0.0085);
-
-            camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 600);
-            camera.position.set(0, 5.2, 11.5);
-            camera.lookAt(0, 1.5, -20);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.25;
-
-            document.getElementById('canvas-container').appendChild(renderer.domElement);
-
-            // --- Realistic Three-Point & Cyberpunk Lighting ---
-            const ambientLight = new THREE.AmbientLight(0x1a264d, 1.4);
-            scene.add(ambientLight);
-
-            const hemiLight = new THREE.HemisphereLight(0x00f3ff, 0xff0080, 0.9);
-            scene.add(hemiLight);
-
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-            dirLight.position.set(15, 35, 20);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 1024;
-            dirLight.shadow.mapSize.height = 1024;
-            scene.add(dirLight);
-
-            // Build World Elements
-            buildRoadAndEnvironment();
-            buildPlayerShip();
-            buildStarfield();
-            buildInitialBuildings();
-            buildNeonArches();
-            buildRainSystem();
-
-            // Event Listeners
-            window.addEventListener('resize', onWindowResize);
-            setupInputs();
-
-            // Update UI high score
-            document.getElementById('menu-high-score').textContent = highScore;
-            document.getElementById('high-score-hud').textContent = `الأعلى: ${highScore}`;
-        }
-
-        function buildRoadAndEnvironment() {
-            const roadTex = createRoadTexture();
-            const roadGeo = new THREE.PlaneGeometry(TRACK_HALF_WIDTH * 2 + 2, 420);
-            const roadMat = new THREE.MeshStandardMaterial({
-                map: roadTex,
-                roughness: 0.18,
-                metalness: 0.82,
-                emissive: new THREE.Color(0x001a2e),
-                emissiveIntensity: 0.55
-            });
-            roadMesh = new THREE.Mesh(roadGeo, roadMat);
-            roadMesh.rotation.x = -Math.PI / 2;
-            roadMesh.position.z = -180;
-            roadMesh.receiveShadow = true;
-            scene.add(roadMesh);
-
-            // 3D Metallic Guardrails / Curbs on both sides of the highway
-            const curbGeo = new THREE.BoxGeometry(1.1, 0.9, 420);
-            const curbMat = new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                metalness: 0.9,
-                roughness: 0.25
-            });
-            const railLightGeo = new THREE.BoxGeometry(0.18, 0.22, 420);
-            const railLightMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-
-            [-1, 1].forEach(side => {
-                const curb = new THREE.Mesh(curbGeo, curbMat);
-                curb.position.set(side * (TRACK_HALF_WIDTH + 1.1), 0.45, -180);
-                curb.receiveShadow = true;
-                scene.add(curb);
-
-                const railLight = new THREE.Mesh(railLightGeo, railLightMat);
-                railLight.position.set(side * (TRACK_HALF_WIDTH + 0.52), 0.72, -180);
-                scene.add(railLight);
-            });
-
-            // Massive Neon Horizon Sun (Outrun/Cyberpunk vibe)
-            const sunGeo = new THREE.CircleGeometry(65, 64);
-            const sunMat = new THREE.MeshBasicMaterial({
-                color: 0xff0077,
-                fog: false
-            });
-            const sun = new THREE.Mesh(sunGeo, sunMat);
-            sun.position.set(0, 38, -320);
-            scene.add(sun);
-
-            // Outer Horizon Halo
-            const haloGeo = new THREE.RingGeometry(65, 85, 64);
-            const haloMat = new THREE.MeshBasicMaterial({
-                color: 0x00f3ff,
-                transparent: true,
-                opacity: 0.25,
-                fog: false
-            });
-            const halo = new THREE.Mesh(haloGeo, haloMat);
-            halo.position.set(0, 38, -321);
-            scene.add(halo);
-        }
-
-        function buildPlayerShip() {
-            playerShip = new THREE.Group();
-
-            // Metallic Sleek Fuselage
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: 0xe2e8f0,
-                metalness: 0.88,
-                roughness: 0.18
-            });
-            const accentMat = new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                metalness: 0.9,
-                roughness: 0.15
-            });
-            const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-            const neonPinkMat = new THREE.MeshBasicMaterial({ color: 0xff0080 });
-
-            // Main Nose Cone
-            const noseGeo = new THREE.ConeGeometry(0.9, 4.4, 4);
-            noseGeo.rotateX(-Math.PI / 2);
-            noseGeo.rotateZ(Math.PI / 4);
-            const nose = new THREE.Mesh(noseGeo, bodyMat);
-            nose.castShadow = true;
-            playerShip.add(nose);
-
-            // Cockpit Canopy (Tinted reflective glass)
-            const canopyGeo = new THREE.BoxGeometry(0.75, 0.45, 1.8);
-            const canopyMat = new THREE.MeshStandardMaterial({
-                color: 0x00f3ff,
-                metalness: 1,
-                roughness: 0.05,
-                emissive: 0x004466,
-                emissiveIntensity: 0.8
-            });
-            const canopy = new THREE.Mesh(canopyGeo, canopyMat);
-            canopy.position.set(0, 0.42, 0.2);
-            playerShip.add(canopy);
-
-            // Delta Wings
-            const wingGeo = new THREE.BoxGeometry(3.8, 0.12, 1.7);
-            const wings = new THREE.Mesh(wingGeo, accentMat);
-            wings.position.set(0, -0.05, 0.9);
-            wings.castShadow = true;
-            playerShip.add(wings);
-
-            // Wing Tip Fins
-            const finGeo = new THREE.BoxGeometry(0.12, 0.65, 1.4);
-            const leftFin = new THREE.Mesh(finGeo, neonCyanMat);
-            leftFin.position.set(-1.9, 0.2, 1.0);
-            playerShip.add(leftFin);
-
-            const rightFin = new THREE.Mesh(finGeo, neonCyanMat);
-            rightFin.position.set(1.9, 0.2, 1.0);
-            playerShip.add(rightFin);
-
-            // Twin Thruster Glows
-            const glowGeo = new THREE.ConeGeometry(0.28, 1.4, 16);
-            glowGeo.rotateX(Math.PI / 2);
-            engineGlowLeft = new THREE.Mesh(glowGeo, neonCyanMat);
-            engineGlowLeft.position.set(-0.65, 0, 2.3);
-            playerShip.add(engineGlowLeft);
-
-            engineGlowRight = new THREE.Mesh(glowGeo, neonPinkMat);
-            engineGlowRight.position.set(0.65, 0, 2.3);
-            playerShip.add(engineGlowRight);
-
-            // Dynamic point light underneath ship for road reflection
-            const shipLight = new THREE.PointLight(0x00f3ff, 3.5, 14);
-            shipLight.position.set(0, -0.5, 1.5);
-            playerShip.add(shipLight);
-
-            // Shield Bubble (visible when damaged/invulnerable)
-            const shieldGeo = new THREE.SphereGeometry(2.4, 24, 24);
-            const shieldMat = new THREE.MeshBasicMaterial({
-                color: 0x00f3ff,
-                transparent: true,
-                opacity: 0,
-                wireframe: true
-            });
-            shipShieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
-            playerShip.add(shipShieldMesh);
-
-            playerShip.position.set(0, 1.15, 3);
-            scene.add(playerShip);
-        }
-
-        function buildStarfield() {
-            const starGeo = new THREE.BufferGeometry();
-            const starCount = 1200;
-            const positions = new Float32Array(starCount * 3);
-            for (let i = 0; i < starCount; i++) {
-                positions[i * 3] = (Math.random() - 0.5) * 420;
-                positions[i * 3 + 1] = Math.random() * 160 + 10;
-                positions[i * 3 + 2] = -Math.random() * 380;
-            }
-            starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const starMat = new THREE.PointsMaterial({
-                color: 0xffffff,
-                size: 0.9,
-                transparent: true,
-                opacity: 0.85,
-                fog: false
-            });
-            starField = new THREE.Points(starGeo, starMat);
-            scene.add(starField);
-        }
-
-        function buildInitialBuildings() {
-            const bTex = createBuildingTexture();
-            const bMat = new THREE.MeshStandardMaterial({
-                map: bTex,
-                roughness: 0.4,
-                metalness: 0.6,
-                emissive: 0x0a1026,
-                emissiveIntensity: 0.6
-            });
-
-            for (let z = -310; z < 35; z += 22) {
-                [-1, 1].forEach(side => {
-                    const width = 10 + Math.random() * 14;
-                    const height = 28 + Math.random() * 65;
-                    const depth = 12 + Math.random() * 10;
-                    const bGeo = new THREE.BoxGeometry(width, height, depth);
-                    const bMesh = new THREE.Mesh(bGeo, bMat);
-                    bMesh.position.set(
-                        side * (TRACK_HALF_WIDTH + 10 + width / 2 + Math.random() * 12),
-                        height / 2 - 1,
-                        z + (Math.random() - 0.5) * 6
-                    );
-                    scene.add(bMesh);
-                    buildings.push(bMesh);
-                });
-            }
-        }
-
-        function buildNeonArches() {
-            const archMatCyan = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-            const archMatPink = new THREE.MeshBasicMaterial({ color: 0xff0080 });
-            const pillarGeo = new THREE.BoxGeometry(0.45, 16, 0.45);
-            const topGeo = new THREE.BoxGeometry(TRACK_HALF_WIDTH * 2 + 2.5, 0.45, 0.45);
-
-            for (let z = -285; z < 30; z += 45) {
-                const arch = new THREE.Group();
-                const mat = (Math.abs(Math.floor(z / 45)) % 2 === 0) ? archMatCyan : archMatPink;
-
-                const leftPillar = new THREE.Mesh(pillarGeo, mat);
-                leftPillar.position.set(-TRACK_HALF_WIDTH - 1, 8, 0);
-                arch.add(leftPillar);
-
-                const rightPillar = new THREE.Mesh(pillarGeo, mat);
-                rightPillar.position.set(TRACK_HALF_WIDTH + 1, 8, 0);
-                arch.add(rightPillar);
-
-                const topBar = new THREE.Mesh(topGeo, mat);
-                topBar.position.set(0, 16, 0);
-                arch.add(topBar);
-
-                arch.position.z = z;
-                scene.add(arch);
-                arches.push(arch);
-            }
-        }
-
-        function buildRainSystem() {
-            const rainCount = 800;
-            const rainGeo = new THREE.BufferGeometry();
-            const positions = new Float32Array(rainCount * 3);
-            for (let i = 0; i < rainCount; i++) {
-                positions[i * 3] = (Math.random() - 0.5) * 50;
-                positions[i * 3 + 1] = Math.random() * 35;
-                positions[i * 3 + 2] = -Math.random() * 200 + 20;
-            }
-            rainGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const rainMat = new THREE.PointsMaterial({
-                color: 0x00f3ff,
-                size: 0.18,
-                transparent: true,
-                opacity: 0.55
-            });
-            rainSystem = new THREE.Points(rainGeo, rainMat);
-            scene.add(rainSystem);
-        }
-
-        // --- Dynamic Spawning (Realistic Obstacles & Energy Cells) ---
-        function createHazardStripeTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 64;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(0, 0, 256, 64);
-            ctx.fillStyle = '#facc15';
-            for (let i = -64; i < 320; i += 48) {
-                ctx.beginPath();
-                ctx.moveTo(i, 0);
-                ctx.lineTo(i + 24, 0);
-                ctx.lineTo(i, 64);
-                ctx.lineTo(i - 24, 64);
-                ctx.closePath();
-                ctx.fill();
-            }
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            return tex;
-        }
-        let hazardTex = null;
-
-        function spawnObstacle() {
-            if (!hazardTex) hazardTex = createHazardStripeTexture();
-            const type = Math.random() > 0.45 ? 'roadblock' : 'drone';
-            const lanePositions = [-6.5, -2.2, 2.2, 6.5];
-            const laneX = lanePositions[Math.floor(Math.random() * lanePositions.length)];
-
-            const group = new THREE.Group();
-            const metalMat = new THREE.MeshStandardMaterial({
-                color: 0x1e293b,
-                metalness: 0.85,
-                roughness: 0.25
-            });
-            const laserMat = new THREE.MeshBasicMaterial({ color: 0xff0044 });
-
-            if (type === 'roadblock') {
-                // Concrete/Metal heavy base with hazard stripes
-                const baseGeo = new THREE.BoxGeometry(3.4, 1.0, 1.2);
-                const baseMat = new THREE.MeshStandardMaterial({
-                    map: hazardTex,
-                    roughness: 0.7,
-                    metalness: 0.3
-                });
-                const base = new THREE.Mesh(baseGeo, baseMat);
-                base.position.y = 0.5;
-                base.castShadow = true;
-                group.add(base);
-
-                // Side metal stanchions/pillars
-                const postGeo = new THREE.CylinderGeometry(0.18, 0.24, 3.6, 12);
-                const leftPost = new THREE.Mesh(postGeo, metalMat);
-                leftPost.position.set(-1.45, 2.0, 0);
-                leftPost.castShadow = true;
-                group.add(leftPost);
-
-                const rightPost = new THREE.Mesh(postGeo, metalMat);
-                rightPost.position.set(1.45, 2.0, 0);
-                rightPost.castShadow = true;
-                group.add(rightPost);
-
-                // Horizontal glowing laser beams
-                const beamGeo = new THREE.CylinderGeometry(0.08, 0.08, 2.9, 8);
-                beamGeo.rotateZ(Math.PI / 2);
-                [1.5, 2.3, 3.1].forEach(yPos => {
-                    const beam = new THREE.Mesh(beamGeo, laserMat);
-                    beam.position.set(0, yPos, 0);
-                    group.add(beam);
-                });
-
-                // Top warning beacons
-                const beaconGeo = new THREE.SphereGeometry(0.24, 12, 12);
-                const leftBeacon = new THREE.Mesh(beaconGeo, laserMat);
-                leftBeacon.position.set(-1.45, 3.9, 0);
-                group.add(leftBeacon);
-
-                const rightBeacon = new THREE.Mesh(beaconGeo, laserMat);
-                rightBeacon.position.set(1.45, 3.9, 0);
-                group.add(rightBeacon);
-            } else {
-                // Security Hover Drone
-                const coreGeo = new THREE.SphereGeometry(0.85, 20, 20);
-                const core = new THREE.Mesh(coreGeo, metalMat);
-                core.position.y = 2.0;
-                core.castShadow = true;
-                group.add(core);
-
-                // Outer armored ring
-                const ringGeo = new THREE.TorusGeometry(1.25, 0.14, 10, 28);
-                ringGeo.rotateX(Math.PI / 2);
-                const ring = new THREE.Mesh(ringGeo, metalMat);
-                ring.position.y = 2.0;
-                group.add(ring);
-
-                // Glowing red scanner eye (front)
-                const eyeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.25, 16);
-                eyeGeo.rotateX(Math.PI / 2);
-                const eye = new THREE.Mesh(eyeGeo, laserMat);
-                eye.position.set(0, 2.0, 0.78);
-                group.add(eye);
-
-                // Twin Side Wing Pods / Thrusters
-                const podGeo = new THREE.BoxGeometry(0.55, 0.45, 1.3);
-                const leftPod = new THREE.Mesh(podGeo, metalMat);
-                leftPod.position.set(-1.35, 2.0, 0);
-                group.add(leftPod);
-
-                const rightPod = new THREE.Mesh(podGeo, metalMat);
-                rightPod.position.set(1.35, 2.0, 0);
-                group.add(rightPod);
-
-                // Glowing thrusters underneath pods
-                const thrusterGeo = new THREE.CylinderGeometry(0.2, 0.1, 0.25, 12);
-                const tMat = new THREE.MeshBasicMaterial({ color: 0xff3300 });
-                const leftThruster = new THREE.Mesh(thrusterGeo, tMat);
-                leftThruster.position.set(-1.35, 1.65, 0);
-                group.add(leftThruster);
-
-                const rightThruster = new THREE.Mesh(thrusterGeo, tMat);
-                rightThruster.position.set(1.35, 1.65, 0);
-                group.add(rightThruster);
-
-                group.userData.spin = true;
-            }
-
-            group.position.set(laneX, 0, -240);
-            group.userData.boxSize = 1.6;
-            scene.add(group);
-            obstacles.push(group);
-        }
-
-        function spawnEnergyOrb() {
-            const lanePositions = [-6.5, -2.2, 2.2, 6.5];
-            const laneX = lanePositions[Math.floor(Math.random() * lanePositions.length)];
-
-            const group = new THREE.Group();
-
-            // Realistic Cylindrical Plasma Energy Cell
-            const coreGeo = new THREE.CylinderGeometry(0.38, 0.38, 1.3, 16);
-            const coreMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-            const core = new THREE.Mesh(coreGeo, coreMat);
-            group.add(core);
-
-            // Metallic End Caps
-            const capGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.28, 16);
-            const capMat = new THREE.MeshStandardMaterial({
-                color: 0x334155,
-                metalness: 0.9,
-                roughness: 0.2
-            });
-            const topCap = new THREE.Mesh(capGeo, capMat);
-            topCap.position.y = 0.72;
-            group.add(topCap);
-
-            const bottomCap = new THREE.Mesh(capGeo, capMat);
-            bottomCap.position.y = -0.72;
-            group.add(bottomCap);
-
-            // Outer magnetic containment ring
-            const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(0.85, 0.06, 8, 24),
-                new THREE.MeshBasicMaterial({ color: 0xffea00 })
+        starGeo.setAttribute(
+          "position",
+          new THREE.BufferAttribute(positions, 3),
+        );
+        const starMat = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.9,
+          transparent: true,
+          opacity: 0.85,
+          fog: false,
+        });
+        starField = new THREE.Points(starGeo, starMat);
+        scene.add(starField);
+      }
+
+      function buildInitialBuildings() {
+        const bTex = createBuildingTexture();
+        const bMat = new THREE.MeshStandardMaterial({
+          map: bTex,
+          roughness: 0.4,
+          metalness: 0.6,
+          emissive: 0x0a1026,
+          emissiveIntensity: 0.6,
+        });
+
+        for (let z = -310; z < 35; z += 22) {
+          [-1, 1].forEach((side) => {
+            const width = 10 + Math.random() * 14;
+            const height = 28 + Math.random() * 65;
+            const depth = 12 + Math.random() * 10;
+            const bGeo = new THREE.BoxGeometry(width, height, depth);
+            const bMesh = new THREE.Mesh(bGeo, bMat);
+            bMesh.position.set(
+              side * (TRACK_HALF_WIDTH + 10 + width / 2 + Math.random() * 12),
+              height / 2 - 1,
+              z + (Math.random() - 0.5) * 6,
             );
-            group.add(ring);
+            scene.add(bMesh);
+            buildings.push(bMesh);
+          });
+        }
+      }
 
-            group.position.set(laneX, 1.6, -240);
-            scene.add(group);
-            energyOrbs.push(group);
+      function buildNeonArches() {
+        const archMatCyan = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+        const archMatPink = new THREE.MeshBasicMaterial({ color: 0xff0080 });
+        const pillarGeo = new THREE.BoxGeometry(0.45, 16, 0.45);
+        const topGeo = new THREE.BoxGeometry(
+          TRACK_HALF_WIDTH * 2 + 2.5,
+          0.45,
+          0.45,
+        );
+
+        for (let z = -285; z < 30; z += 45) {
+          const arch = new THREE.Group();
+          const mat =
+            Math.abs(Math.floor(z / 45)) % 2 === 0 ? archMatCyan : archMatPink;
+
+          const leftPillar = new THREE.Mesh(pillarGeo, mat);
+          leftPillar.position.set(-TRACK_HALF_WIDTH - 1, 8, 0);
+          arch.add(leftPillar);
+
+          const rightPillar = new THREE.Mesh(pillarGeo, mat);
+          rightPillar.position.set(TRACK_HALF_WIDTH + 1, 8, 0);
+          arch.add(rightPillar);
+
+          const topBar = new THREE.Mesh(topGeo, mat);
+          topBar.position.set(0, 16, 0);
+          arch.add(topBar);
+
+          arch.position.z = z;
+          scene.add(arch);
+          arches.push(arch);
+        }
+      }
+
+      function buildRainSystem() {
+        const rainCount = 800;
+        const rainGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(rainCount * 3);
+        for (let i = 0; i < rainCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 50;
+          positions[i * 3 + 1] = Math.random() * 35;
+          positions[i * 3 + 2] = -Math.random() * 200 + 20;
+        }
+        rainGeo.setAttribute(
+          "position",
+          new THREE.BufferAttribute(positions, 3),
+        );
+        const rainMat = new THREE.PointsMaterial({
+          color: 0x00f3ff,
+          size: 0.18,
+          transparent: true,
+          opacity: 0.55,
+        });
+        rainSystem = new THREE.Points(rainGeo, rainMat);
+        scene.add(rainSystem);
+      }
+
+      // --- Dynamic Spawning (Realistic Obstacles & Energy Cells) ---
+      function createHazardStripeTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.fillStyle = "#facc15";
+        for (let i = -64; i < 320; i += 48) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 24, 0);
+          ctx.lineTo(i, 64);
+          ctx.lineTo(i - 24, 64);
+          ctx.closePath();
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+      let hazardTex = null;
+
+      function spawnObstacle() {
+        if (!hazardTex) hazardTex = createHazardStripeTexture();
+        const type = Math.random() > 0.45 ? "roadblock" : "drone";
+        const lanePositions = [-6.5, -2.2, 2.2, 6.5];
+        const laneX =
+          lanePositions[Math.floor(Math.random() * lanePositions.length)];
+
+        const group = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          metalness: 0.85,
+          roughness: 0.25,
+        });
+        const laserMat = new THREE.MeshBasicMaterial({ color: 0xff0044 });
+
+        if (type === "roadblock") {
+          // Concrete/Metal heavy base with hazard stripes
+          const baseGeo = new THREE.BoxGeometry(3.4, 1.0, 1.2);
+          const baseMat = new THREE.MeshStandardMaterial({
+            map: hazardTex,
+            roughness: 0.7,
+            metalness: 0.3,
+          });
+          const base = new THREE.Mesh(baseGeo, baseMat);
+          base.position.y = 0.5;
+          base.castShadow = true;
+          group.add(base);
+
+          // Side metal stanchions/pillars
+          const postGeo = new THREE.CylinderGeometry(0.18, 0.24, 3.6, 12);
+          const leftPost = new THREE.Mesh(postGeo, metalMat);
+          leftPost.position.set(-1.45, 2.0, 0);
+          leftPost.castShadow = true;
+          group.add(leftPost);
+
+          const rightPost = new THREE.Mesh(postGeo, metalMat);
+          rightPost.position.set(1.45, 2.0, 0);
+          rightPost.castShadow = true;
+          group.add(rightPost);
+
+          // Horizontal glowing laser beams
+          const beamGeo = new THREE.CylinderGeometry(0.08, 0.08, 2.9, 8);
+          beamGeo.rotateZ(Math.PI / 2);
+          [1.5, 2.3, 3.1].forEach((yPos) => {
+            const beam = new THREE.Mesh(beamGeo, laserMat);
+            beam.position.set(0, yPos, 0);
+            group.add(beam);
+          });
+
+          // Top warning beacons
+          const beaconGeo = new THREE.SphereGeometry(0.24, 12, 12);
+          const leftBeacon = new THREE.Mesh(beaconGeo, laserMat);
+          leftBeacon.position.set(-1.45, 3.9, 0);
+          group.add(leftBeacon);
+
+          const rightBeacon = new THREE.Mesh(beaconGeo, laserMat);
+          rightBeacon.position.set(1.45, 3.9, 0);
+          group.add(rightBeacon);
+        } else {
+          // Security Hover Drone
+          const coreGeo = new THREE.SphereGeometry(0.85, 20, 20);
+          const core = new THREE.Mesh(coreGeo, metalMat);
+          core.position.y = 2.0;
+          core.castShadow = true;
+          group.add(core);
+
+          // Outer armored ring
+          const ringGeo = new THREE.TorusGeometry(1.25, 0.14, 10, 28);
+          ringGeo.rotateX(Math.PI / 2);
+          const ring = new THREE.Mesh(ringGeo, metalMat);
+          ring.position.y = 2.0;
+          group.add(ring);
+
+          // Glowing red scanner eye (front)
+          const eyeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.25, 16);
+          eyeGeo.rotateX(Math.PI / 2);
+          const eye = new THREE.Mesh(eyeGeo, laserMat);
+          eye.position.set(0, 2.0, 0.78);
+          group.add(eye);
+
+          // Twin Side Wing Pods / Thrusters
+          const podGeo = new THREE.BoxGeometry(0.55, 0.45, 1.3);
+          const leftPod = new THREE.Mesh(podGeo, metalMat);
+          leftPod.position.set(-1.35, 2.0, 0);
+          group.add(leftPod);
+
+          const rightPod = new THREE.Mesh(podGeo, metalMat);
+          rightPod.position.set(1.35, 2.0, 0);
+          group.add(rightPod);
+
+          // Glowing thrusters underneath pods
+          const thrusterGeo = new THREE.CylinderGeometry(0.2, 0.1, 0.25, 12);
+          const tMat = new THREE.MeshBasicMaterial({ color: 0xff3300 });
+          const leftThruster = new THREE.Mesh(thrusterGeo, tMat);
+          leftThruster.position.set(-1.35, 1.65, 0);
+          group.add(leftThruster);
+
+          const rightThruster = new THREE.Mesh(thrusterGeo, tMat);
+          rightThruster.position.set(1.35, 1.65, 0);
+          group.add(rightThruster);
+
+          group.userData.spin = true;
         }
 
-        // --- Particle Explosion Effect ---
-        function spawnExplosion(position, colorHex, count = 20) {
-            const geo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
-            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-            for (let i = 0; i < count; i++) {
-                const p = new THREE.Mesh(geo, mat);
-                p.position.copy(position);
-                p.userData.vel = new THREE.Vector3(
-                    (Math.random() - 0.5) * 0.8,
-                    Math.random() * 0.7 + 0.1,
-                    (Math.random() - 0.5) * 0.8
-                );
-                p.userData.life = 1.0;
-                scene.add(p);
-                particles.push(p);
+        group.position.set(laneX, 0, -240);
+        group.userData.boxSize = 1.6;
+        scene.add(group);
+        obstacles.push(group);
+      }
+
+      function spawnEnergyOrb() {
+        const lanePositions = [-6.5, -2.2, 2.2, 6.5];
+        const laneX =
+          lanePositions[Math.floor(Math.random() * lanePositions.length)];
+
+        const group = new THREE.Group();
+
+        // Realistic Cylindrical Plasma Energy Cell
+        const coreGeo = new THREE.CylinderGeometry(0.38, 0.38, 1.3, 16);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+        const core = new THREE.Mesh(coreGeo, coreMat);
+        group.add(core);
+
+        // Metallic End Caps
+        const capGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.28, 16);
+        const capMat = new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          metalness: 0.9,
+          roughness: 0.2,
+        });
+        const topCap = new THREE.Mesh(capGeo, capMat);
+        topCap.position.y = 0.72;
+        group.add(topCap);
+
+        const bottomCap = new THREE.Mesh(capGeo, capMat);
+        bottomCap.position.y = -0.72;
+        group.add(bottomCap);
+
+        // Outer magnetic containment ring
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.85, 0.06, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffea00 }),
+        );
+        group.add(ring);
+
+        group.position.set(laneX, 1.6, -240);
+        scene.add(group);
+        energyOrbs.push(group);
+      }
+
+      // --- Particle Explosion Effect ---
+      function spawnExplosion(position, colorHex, count = 20) {
+        const geo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+        for (let i = 0; i < count; i++) {
+          const p = new THREE.Mesh(geo, mat);
+          p.position.copy(position);
+          p.userData.vel = new THREE.Vector3(
+            (Math.random() - 0.5) * 0.8,
+            Math.random() * 0.7 + 0.1,
+            (Math.random() - 0.5) * 0.8,
+          );
+          p.userData.life = 1.0;
+          scene.add(p);
+          particles.push(p);
+        }
+      }
+
+      // --- Input Setup (Keyboard, Mouse Camera Parallax, Touch) ---
+      function setupInputs() {
+        window.addEventListener("keydown", (e) => {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+          if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+          if (e.code === "Space") {
+            e.preventDefault();
+            keys.boost = true;
+          }
+        });
+
+        window.addEventListener("keyup", (e) => {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+          if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+          if (e.code === "Space") keys.boost = false;
+        });
+
+        // Smooth mouse camera parallax
+        window.addEventListener("mousemove", (e) => {
+          mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+          mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+        });
+
+        // Touch buttons for mobile
+        const btnLeft = document.getElementById("btn-left");
+        const btnRight = document.getElementById("btn-right");
+
+        btnLeft.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          keys.left = true;
+        });
+        btnLeft.addEventListener("touchend", (e) => {
+          e.preventDefault();
+          keys.left = false;
+        });
+        btnRight.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          keys.right = true;
+        });
+        btnRight.addEventListener("touchend", (e) => {
+          e.preventDefault();
+          keys.right = false;
+        });
+
+        // UI Buttons
+        document
+          .getElementById("start-btn")
+          .addEventListener("click", startGame);
+        document
+          .getElementById("restart-btn")
+          .addEventListener("click", startGame);
+      }
+
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      // --- Game Lifecycle ---
+      function startGame() {
+        initAudio();
+        currentState = STATE.PLAYING;
+        score = 0;
+        shields = 3;
+        nitro = 100;
+        baseSpeed = 1.6;
+        speed = baseSpeed;
+        playerLaneX = 0;
+        invulnerableTimer = 0;
+        screenShake = 0;
+
+        // Clear old obstacles & orbs
+        obstacles.forEach((o) => scene.remove(o));
+        obstacles = [];
+        energyOrbs.forEach((e) => scene.remove(e));
+        energyOrbs = [];
+
+        // Reset ship
+        playerShip.position.set(0, 1.15, 3);
+        playerShip.rotation.set(0, 0, 0);
+
+        // Toggle UI
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.add("hidden");
+        document.getElementById("hud").classList.remove("hidden");
+        document.getElementById("controls-bar").classList.remove("hidden");
+        updateShieldUI();
+      }
+
+      function endGame() {
+        currentState = STATE.GAMEOVER;
+        playSFX("crash");
+        spawnExplosion(playerShip.position, 0xff0055, 45);
+        screenShake = 1.5;
+
+        if (score > highScore) {
+          highScore = Math.floor(score);
+          localStorage.setItem("hyperdrive_high_score", highScore);
+        }
+
+        document.getElementById("final-score").textContent = Math.floor(score);
+        document.getElementById("final-high-score").textContent = highScore;
+        document.getElementById("menu-high-score").textContent = highScore;
+        document.getElementById("high-score-hud").textContent =
+          `الأعلى: ${highScore}`;
+
+        document.getElementById("hud").classList.add("hidden");
+        document.getElementById("controls-bar").classList.add("hidden");
+        document.getElementById("gameover-screen").classList.remove("hidden");
+      }
+
+      function updateShieldUI() {
+        const container = document.getElementById("shield-bar");
+        container.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const div = document.createElement("div");
+          div.className =
+            i < shields
+              ? "w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]"
+              : "w-5 h-3 rounded-sm bg-slate-800 border border-slate-600";
+          container.appendChild(div);
+        }
+      }
+
+      // --- Main Animation Loop ---
+      let spawnTimer = 0;
+      let orbTimer = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const delta = Math.min(clock.getDelta(), 0.05);
+
+        // Continuous road & building flow (even on menu for cinematic feel)
+        const activeSpeed = currentState === STATE.PLAYING ? speed : 0.85;
+        if (roadMesh.material.map) {
+          roadMesh.material.map.offset.y += activeSpeed * 0.036;
+        }
+
+        // Buildings loop
+        buildings.forEach((b) => {
+          b.position.z += activeSpeed * 1.4;
+          if (b.position.z > 35) {
+            b.position.z = -310;
+          }
+        });
+
+        // Neon Arches loop
+        arches.forEach((a) => {
+          a.position.z += activeSpeed * 1.4;
+          if (a.position.z > 30) {
+            a.position.z = -285;
+          }
+        });
+
+        // 3D Rain animation
+        if (rainSystem) {
+          const posAttr = rainSystem.geometry.attributes.position;
+          for (let i = 0; i < posAttr.count; i++) {
+            let y = posAttr.getY(i) - delta * 28;
+            let z = posAttr.getZ(i) + activeSpeed * 1.8;
+            if (y < 0) y = 35;
+            if (z > 20) z = -180;
+            posAttr.setY(i, y);
+            posAttr.setZ(i, z);
+          }
+          posAttr.needsUpdate = true;
+        }
+
+        // Twinkle & scroll stars subtly
+        starField.rotation.z += 0.0002;
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.position.add(p.userData.vel);
+          p.userData.life -= delta * 1.8;
+          p.scale.setScalar(Math.max(0.01, p.userData.life));
+          if (p.userData.life <= 0) {
+            scene.remove(p);
+            particles.splice(i, 1);
+          }
+        }
+
+        if (currentState === STATE.PLAYING) {
+          // Progressive difficulty
+          baseSpeed = Math.min(maxSpeed, 1.6 + score * 0.00045);
+
+          // Nitro Boost logic
+          if (keys.boost && nitro > 2) {
+            isBoosting = true;
+            speed = baseSpeed * 1.55;
+            nitro = Math.max(0, nitro - delta * 35);
+            camera.fov = THREE.MathUtils.lerp(camera.fov, 82, 0.1);
+            document.getElementById("vignette").style.background =
+              "radial-gradient(circle, transparent 40%, rgba(0, 243, 255, 0.25) 100%)";
+          } else {
+            isBoosting = false;
+            speed = THREE.MathUtils.lerp(speed, baseSpeed, 0.1);
+            nitro = Math.min(100, nitro + delta * 12);
+            camera.fov = THREE.MathUtils.lerp(camera.fov, 68, 0.1);
+            document.getElementById("vignette").style.background =
+              "radial-gradient(circle, transparent 55%, rgba(0, 5, 20, 0.75) 100%)";
+          }
+          camera.updateProjectionMatrix();
+
+          // Update audio pitch with speed
+          if (audioInitialized && engineOsc) {
+            engineOsc.frequency.rampTo(50 + speed * 32, 0.1);
+          }
+
+          // Ship Movement & Smooth Banking Physics
+          const moveSpeed = 16 * delta;
+          if (keys.left) playerLaneX -= moveSpeed;
+          if (keys.right) playerLaneX += moveSpeed;
+          playerLaneX = THREE.MathUtils.clamp(
+            playerLaneX,
+            -TRACK_HALF_WIDTH + 1.8,
+            TRACK_HALF_WIDTH - 1.8,
+          );
+
+          const targetTilt = (playerShip.position.x - playerLaneX) * 0.35;
+          playerShip.position.x = THREE.MathUtils.lerp(
+            playerShip.position.x,
+            playerLaneX,
+            0.16,
+          );
+          playerShip.rotation.z = THREE.MathUtils.lerp(
+            playerShip.rotation.z,
+            targetTilt,
+            0.15,
+          );
+          playerShip.position.y = 1.15 + Math.sin(clock.elapsedTime * 6) * 0.12;
+
+          // Thruster pulse
+          const glowScale = (isBoosting ? 2.2 : 1.0) + Math.random() * 0.35;
+          engineGlowLeft.scale.y = glowScale;
+          engineGlowRight.scale.y = glowScale;
+
+          // Invulnerability shield flash
+          if (invulnerableTimer > 0) {
+            invulnerableTimer -= delta;
+            shipShieldMesh.material.opacity =
+              0.25 + Math.sin(clock.elapsedTime * 25) * 0.15;
+          } else {
+            shipShieldMesh.material.opacity = 0;
+          }
+
+          // Spawning
+          spawnTimer += delta * (speed / 1.5);
+          if (spawnTimer > 0.68) {
+            spawnObstacle();
+            spawnTimer = 0;
+          }
+
+          orbTimer += delta;
+          if (orbTimer > 1.7) {
+            spawnEnergyOrb();
+            orbTimer = 0;
+          }
+
+          // Obstacles Update & Collision
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.position.z += speed * 1.45;
+            if (obs.userData.spin) {
+              obs.rotation.y += delta * 2.5;
             }
-        }
 
-        // --- Input Setup (Keyboard, Mouse Camera Parallax, Touch) ---
-        function setupInputs() {
-            window.addEventListener('keydown', (e) => {
-                if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-                if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-                if (e.code === 'Space') {
-                    e.preventDefault();
-                    keys.boost = true;
-                }
-            });
-
-            window.addEventListener('keyup', (e) => {
-                if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-                if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-                if (e.code === 'Space') keys.boost = false;
-            });
-
-            // Smooth mouse camera parallax
-            window.addEventListener('mousemove', (e) => {
-                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-                mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-            });
-
-            // Touch buttons for mobile
-            const btnLeft = document.getElementById('btn-left');
-            const btnRight = document.getElementById('btn-right');
-
-            btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
-            btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); keys.left = false; });
-            btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
-            btnRight.addEventListener('touchend', (e) => { e.preventDefault(); keys.right = false; });
-
-            // UI Buttons
-            document.getElementById('start-btn').addEventListener('click', startGame);
-            document.getElementById('restart-btn').addEventListener('click', startGame);
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        // --- Game Lifecycle ---
-        function startGame() {
-            initAudio();
-            currentState = STATE.PLAYING;
-            score = 0;
-            shields = 3;
-            nitro = 100;
-            baseSpeed = 1.6;
-            speed = baseSpeed;
-            playerLaneX = 0;
-            invulnerableTimer = 0;
-            screenShake = 0;
-
-            // Clear old obstacles & orbs
-            obstacles.forEach(o => scene.remove(o));
-            obstacles = [];
-            energyOrbs.forEach(e => scene.remove(e));
-            energyOrbs = [];
-
-            // Reset ship
-            playerShip.position.set(0, 1.15, 3);
-            playerShip.rotation.set(0, 0, 0);
-
-            // Toggle UI
-            document.getElementById('start-screen').classList.add('hidden');
-            document.getElementById('gameover-screen').classList.add('hidden');
-            document.getElementById('hud').classList.remove('hidden');
-            document.getElementById('controls-bar').classList.remove('hidden');
-            updateShieldUI();
-        }
-
-        function endGame() {
-            currentState = STATE.GAMEOVER;
-            playSFX('crash');
-            spawnExplosion(playerShip.position, 0xff0055, 45);
-            screenShake = 1.5;
-
-            if (score > highScore) {
-                highScore = Math.floor(score);
-                localStorage.setItem('hyperdrive_high_score', highScore);
-            }
-
-            document.getElementById('final-score').textContent = Math.floor(score);
-            document.getElementById('final-high-score').textContent = highScore;
-            document.getElementById('menu-high-score').textContent = highScore;
-            document.getElementById('high-score-hud').textContent = `الأعلى: ${highScore}`;
-
-            document.getElementById('hud').classList.add('hidden');
-            document.getElementById('controls-bar').classList.add('hidden');
-            document.getElementById('gameover-screen').classList.remove('hidden');
-        }
-
-        function updateShieldUI() {
-            const container = document.getElementById('shield-bar');
-            container.innerHTML = '';
-            for (let i = 0; i < 3; i++) {
-                const div = document.createElement('div');
-                div.className = i < shields
-                    ? 'w-5 h-3 rounded-sm bg-cyan-400 shadow-[0_0_8px_#00f3ff]'
-                    : 'w-5 h-3 rounded-sm bg-slate-800 border border-slate-600';
-                container.appendChild(div);
-            }
-        }
-
-        // --- Main Animation Loop ---
-        let spawnTimer = 0;
-        let orbTimer = 0;
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const delta = Math.min(clock.getDelta(), 0.05);
-
-            // Continuous road & building flow (even on menu for cinematic feel)
-            const activeSpeed = currentState === STATE.PLAYING ? speed : 0.85;
-            if (roadMesh.material.map) {
-                roadMesh.material.map.offset.y += activeSpeed * 0.036;
-            }
-
-            // Buildings loop
-            buildings.forEach(b => {
-                b.position.z += activeSpeed * 1.4;
-                if (b.position.z > 35) {
-                    b.position.z = -310;
-                }
-            });
-
-            // Neon Arches loop
-            arches.forEach(a => {
-                a.position.z += activeSpeed * 1.4;
-                if (a.position.z > 30) {
-                    a.position.z = -285;
-                }
-            });
-
-            // 3D Rain animation
-            if (rainSystem) {
-                const posAttr = rainSystem.geometry.attributes.position;
-                for (let i = 0; i < posAttr.count; i++) {
-                    let y = posAttr.getY(i) - delta * 28;
-                    let z = posAttr.getZ(i) + activeSpeed * 1.8;
-                    if (y < 0) y = 35;
-                    if (z > 20) z = -180;
-                    posAttr.setY(i, y);
-                    posAttr.setZ(i, z);
-                }
-                posAttr.needsUpdate = true;
-            }
-
-            // Twinkle & scroll stars subtly
-            starField.rotation.z += 0.0002;
-
-            // Update Particles
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.position.add(p.userData.vel);
-                p.userData.life -= delta * 1.8;
-                p.scale.setScalar(Math.max(0.01, p.userData.life));
-                if (p.userData.life <= 0) {
-                    scene.remove(p);
-                    particles.splice(i, 1);
-                }
-            }
-
-            if (currentState === STATE.PLAYING) {
-                // Progressive difficulty
-                baseSpeed = Math.min(maxSpeed, 1.6 + score * 0.00045);
-
-                // Nitro Boost logic
-                if (keys.boost && nitro > 2) {
-                    isBoosting = true;
-                    speed = baseSpeed * 1.55;
-                    nitro = Math.max(0, nitro - delta * 35);
-                    camera.fov = THREE.MathUtils.lerp(camera.fov, 82, 0.1);
-                    document.getElementById('vignette').style.background = 'radial-gradient(circle, transparent 40%, rgba(0, 243, 255, 0.25) 100%)';
+            // Collision check
+            if (invulnerableTimer <= 0) {
+              const dx = Math.abs(obs.position.x - playerShip.position.x);
+              const dz = Math.abs(obs.position.z - playerShip.position.z);
+              if (dx < 2.1 && dz < 2.2) {
+                shields--;
+                updateShieldUI();
+                spawnExplosion(obs.position, 0xff0066, 25);
+                scene.remove(obs);
+                obstacles.splice(i, 1);
+                screenShake = 0.9;
+                invulnerableTimer = 1.4;
+                if (shields <= 0) {
+                  endGame();
                 } else {
-                    isBoosting = false;
-                    speed = THREE.MathUtils.lerp(speed, baseSpeed, 0.1);
-                    nitro = Math.min(100, nitro + delta * 12);
-                    camera.fov = THREE.MathUtils.lerp(camera.fov, 68, 0.1);
-                    document.getElementById('vignette').style.background = 'radial-gradient(circle, transparent 55%, rgba(0, 5, 20, 0.75) 100%)';
+                  playSFX("hit");
                 }
-                camera.updateProjectionMatrix();
-
-                // Update audio pitch with speed
-                if (audioInitialized && engineOsc) {
-                    engineOsc.frequency.rampTo(50 + speed * 32, 0.1);
-                }
-
-                // Ship Movement & Smooth Banking Physics
-                const moveSpeed = 16 * delta;
-                if (keys.left) playerLaneX -= moveSpeed;
-                if (keys.right) playerLaneX += moveSpeed;
-                playerLaneX = THREE.MathUtils.clamp(playerLaneX, -TRACK_HALF_WIDTH + 1.8, TRACK_HALF_WIDTH - 1.8);
-
-                const targetTilt = (playerShip.position.x - playerLaneX) * 0.35;
-                playerShip.position.x = THREE.MathUtils.lerp(playerShip.position.x, playerLaneX, 0.16);
-                playerShip.rotation.z = THREE.MathUtils.lerp(playerShip.rotation.z, targetTilt, 0.15);
-                playerShip.position.y = 1.15 + Math.sin(clock.elapsedTime * 6) * 0.12;
-
-                // Thruster pulse
-                const glowScale = (isBoosting ? 2.2 : 1.0) + Math.random() * 0.35;
-                engineGlowLeft.scale.y = glowScale;
-                engineGlowRight.scale.y = glowScale;
-
-                // Invulnerability shield flash
-                if (invulnerableTimer > 0) {
-                    invulnerableTimer -= delta;
-                    shipShieldMesh.material.opacity = 0.25 + Math.sin(clock.elapsedTime * 25) * 0.15;
-                } else {
-                    shipShieldMesh.material.opacity = 0;
-                }
-
-                // Spawning
-                spawnTimer += delta * (speed / 1.5);
-                if (spawnTimer > 0.68) {
-                    spawnObstacle();
-                    spawnTimer = 0;
-                }
-
-                orbTimer += delta;
-                if (orbTimer > 1.7) {
-                    spawnEnergyOrb();
-                    orbTimer = 0;
-                }
-
-                // Obstacles Update & Collision
-                for (let i = obstacles.length - 1; i >= 0; i--) {
-                    const obs = obstacles[i];
-                    obs.position.z += speed * 1.45;
-                    if (obs.userData.spin) {
-                        obs.rotation.y += delta * 2.5;
-                    }
-
-                    // Collision check
-                    if (invulnerableTimer <= 0) {
-                        const dx = Math.abs(obs.position.x - playerShip.position.x);
-                        const dz = Math.abs(obs.position.z - playerShip.position.z);
-                        if (dx < 2.1 && dz < 2.2) {
-                            shields--;
-                            updateShieldUI();
-                            spawnExplosion(obs.position, 0xff0066, 25);
-                            scene.remove(obs);
-                            obstacles.splice(i, 1);
-                            screenShake = 0.9;
-                            invulnerableTimer = 1.4;
-                            if (shields <= 0) {
-                                endGame();
-                            } else {
-                                playSFX('hit');
-                            }
-                            continue;
-                        }
-                    }
-
-                    if (obs.position.z > 20) {
-                        scene.remove(obs);
-                        obstacles.splice(i, 1);
-                    }
-                }
-
-                // Energy Orbs Update & Collection
-                for (let i = energyOrbs.length - 1; i >= 0; i--) {
-                    const orb = energyOrbs[i];
-                    orb.position.z += speed * 1.45;
-                    orb.rotation.y += delta * 3.5;
-
-                    const dx = Math.abs(orb.position.x - playerShip.position.x);
-                    const dz = Math.abs(orb.position.z - playerShip.position.z);
-                    if (dx < 2.0 && dz < 2.2) {
-                        score += 150;
-                        nitro = Math.min(100, nitro + 22);
-                        playSFX('orb');
-                        spawnExplosion(orb.position, 0x00f3ff, 14);
-                        scene.remove(orb);
-                        energyOrbs.splice(i, 1);
-                        continue;
-                    }
-
-                    if (orb.position.z > 20) {
-                        scene.remove(orb);
-                        energyOrbs.splice(i, 1);
-                    }
-                }
-
-                // Score & HUD update
-                score += speed * 10 * delta;
-                document.getElementById('score-val').textContent = Math.floor(score);
-                document.getElementById('speed-val').textContent = Math.floor(speed * 215);
-                document.getElementById('nitro-fill').style.width = `${nitro}%`;
-            } else {
-                // Idle hover animation on Menu
-                playerShip.position.y = 1.3 + Math.sin(clock.elapsedTime * 3) * 0.2;
-                playerShip.rotation.z = Math.sin(clock.elapsedTime * 1.2) * 0.08;
+                continue;
+              }
             }
 
-            // Dynamic Camera Tracking + Mouse Parallax + Screen Shake
-            let shakeX = 0, shakeY = 0;
-            if (screenShake > 0) {
-                shakeX = (Math.random() - 0.5) * screenShake;
-                shakeY = (Math.random() - 0.5) * screenShake;
-                screenShake = Math.max(0, screenShake - delta * 2.5);
+            if (obs.position.z > 20) {
+              scene.remove(obs);
+              obstacles.splice(i, 1);
+            }
+          }
+
+          // Energy Orbs Update & Collection
+          for (let i = energyOrbs.length - 1; i >= 0; i--) {
+            const orb = energyOrbs[i];
+            orb.position.z += speed * 1.45;
+            orb.rotation.y += delta * 3.5;
+
+            const dx = Math.abs(orb.position.x - playerShip.position.x);
+            const dz = Math.abs(orb.position.z - playerShip.position.z);
+            if (dx < 2.0 && dz < 2.2) {
+              score += 150;
+              nitro = Math.min(100, nitro + 22);
+              playSFX("orb");
+              spawnExplosion(orb.position, 0x00f3ff, 14);
+              scene.remove(orb);
+              energyOrbs.splice(i, 1);
+              continue;
             }
 
-            const targetCamX = playerShip.position.x * 0.45 + mouseX * 1.8 + shakeX;
-            const targetCamY = 5.2 - mouseY * 0.9 + shakeY;
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.08);
-            camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.08);
-            camera.lookAt(playerShip.position.x * 0.3, 1.5, -25);
+            if (orb.position.z > 20) {
+              scene.remove(orb);
+              energyOrbs.splice(i, 1);
+            }
+          }
 
-            renderer.render(scene, camera);
+          // Score & HUD update
+          score += speed * 10 * delta;
+          document.getElementById("score-val").textContent = Math.floor(score);
+          document.getElementById("speed-val").textContent = Math.floor(
+            speed * 215,
+          );
+          document.getElementById("nitro-fill").style.width = `${nitro}%`;
+        } else {
+          // Idle hover animation on Menu
+          playerShip.position.y = 1.3 + Math.sin(clock.elapsedTime * 3) * 0.2;
+          playerShip.rotation.z = Math.sin(clock.elapsedTime * 1.2) * 0.08;
         }
 
-        // Start safely on window load
-        window.onload = function () {
-            initScene();
-            animate();
-        };
+        // Dynamic Camera Tracking + Mouse Parallax + Screen Shake
+        let shakeX = 0,
+          shakeY = 0;
+        if (screenShake > 0) {
+          shakeX = (Math.random() - 0.5) * screenShake;
+          shakeY = (Math.random() - 0.5) * screenShake;
+          screenShake = Math.max(0, screenShake - delta * 2.5);
+        }
+
+        const targetCamX = playerShip.position.x * 0.45 + mouseX * 1.8 + shakeX;
+        const targetCamY = 5.2 - mouseY * 0.9 + shakeY;
+        camera.position.x = THREE.MathUtils.lerp(
+          camera.position.x,
+          targetCamX,
+          0.08,
+        );
+        camera.position.y = THREE.MathUtils.lerp(
+          camera.position.y,
+          targetCamY,
+          0.08,
+        );
+        camera.lookAt(playerShip.position.x * 0.3, 1.5, -25);
+
+        renderer.render(scene, camera);
+      }
+
+      // Start safely on window load
+      window.onload = function () {
+        initScene();
+        animate();
+      };
     </script>
-</body>
+  </body>
 </html>
