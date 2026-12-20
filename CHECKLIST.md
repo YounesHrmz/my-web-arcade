@@ -1,0 +1,5 @@
+﻿1. إعادة التشغيل النظيفة (Reset & Loop Hygiene)
+2. الكونسول والعزل (Zero Console Errors & Frame Isolation)
+3. تطابق التصادم مع الشكل (Hitbox vs. Visual Mesh)
+4. الاعتماد على الشبكة والملفات (Offline / Restricted Network Readiness)
+5. الأداء والصوت والتحكم (Framerate, Audio & Input)

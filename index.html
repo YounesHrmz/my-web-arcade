@@ -1,0 +1,27 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة ألعاب الويب</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>مكتبة ألعاب الويب</h1>
+    <button id="back-btn" class="btn hidden" type="button">العودة للمكتبة</button>
+  </header>
+
+  <main id="library-view" class="grid"></main>
+
+  <section id="player-view" class="player hidden">
+    <div class="player-bar">
+      <strong id="player-title"></strong>
+      <button id="reload-btn" class="btn ghost" type="button">إعادة تشغيل اللعبة</button>
+    </div>
+    <iframe id="game-frame" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
